@@ -40,7 +40,7 @@ from control_plane.model_catalog import build_catalog_entries  # noqa: E402
 _IMAGE = os.environ.get("AGENT_IMAGE", "agent-runtime:v0.2.0")
 _OUT = _REPO / "services/control_plane/control_plane/model_catalog.json"
 _MODEL_LINE = re.compile(r"^[a-z0-9._-]+/[A-Za-z0-9._:-]+$")
-_FALLBACK_CODEX = ["openai/gpt-5.4", "openai/gpt-5.3-codex-spark", "openai/gpt-5.5-pro"]
+_FALLBACK_CODEX = ["openai/gpt-6.1-sol", "openai/gpt-6-astra", "openai/gpt-6-luna"]
 
 _PLACEHOLDER_AUTH = {
     "openai": {"type": "api", "key": "sk-placeholder-not-real"},
@@ -75,6 +75,21 @@ def parse_codex_models(text: str) -> list[str]:
     return [m["slug"] for m in models if m.get("visibility") == "list"]
 
 
+_SPEED_TIERS = ("fast", "ultrafast")
+
+
+def parse_codex_speeds(text: str) -> dict[str, list[str]]:
+    """Speed tiers per listed model from `codex debug models` JSON stdout."""
+    data = json.loads(text)
+    models = data if isinstance(data, list) else data.get("models", [])
+    speeds = {}
+    for m in models:
+        tiers = [t for t in m.get("additional_speed_tiers") or [] if t in _SPEED_TIERS]
+        if m.get("visibility") == "list" and tiers:
+            speeds[m["slug"]] = tiers
+    return speeds
+
+
 def _run_opencode_models(auth: dict) -> list[str]:  # type: ignore[type-arg]
     with tempfile.TemporaryDirectory() as d:
         Path(d, "auth.json").write_text(json.dumps(auth))
@@ -96,10 +111,11 @@ def _run_opencode_models(auth: dict) -> list[str]:  # type: ignore[type-arg]
     return parse_model_ids(res.stdout)
 
 
-def _run_codex_debug_models(auth_path: str) -> list[str]:
+def _run_codex_debug_models(auth_path: str) -> str:
     """Run `codex debug models` in the agent image with a codex-format auth.json.
 
-    Returns the authoritative Codex-runnable slugs for that account. Codex fetches
+    Returns its JSON stdout: the authoritative Codex-runnable models for that
+    account, with their speed tiers. Codex fetches
     the set from its backend per-account, so the result reflects whatever ChatGPT
     plan ``auth_path`` holds (same build-time-snapshot caveat as the opencode runs).
     """
@@ -120,7 +136,7 @@ def _run_codex_debug_models(auth_path: str) -> list[str]:
             "HOME=/home/agent CODEX_HOME=/home/agent/.codex codex debug models",
         ]
         res = subprocess.run(cmd, capture_output=True, text=True, timeout=180, check=True)
-    return parse_codex_models(res.stdout)
+    return res.stdout
 
 
 def _opencode_auth_from(auth: dict) -> dict:  # type: ignore[type-arg]
@@ -165,7 +181,9 @@ def main() -> None:
 
     codex_debug_auth = os.environ.get("MODELS_CATALOG_CODEX_DEBUG_AUTH")
     if codex_debug_auth:
-        codex_ids = _run_codex_debug_models(codex_debug_auth)
+        codex_models = _run_codex_debug_models(codex_debug_auth)
+        codex_ids = parse_codex_models(codex_models)
+        codex_speeds = parse_codex_speeds(codex_models)
         print(f"codex debug models: {len(codex_ids)} runnable slugs", file=sys.stderr)
     else:
         print(
@@ -173,7 +191,10 @@ def main() -> None:
             file=sys.stderr,
         )
         codex_ids = None
-    entries = build_catalog_entries(base, sub, codex_ids=codex_ids, go_ids=go)
+        codex_speeds = None
+    entries = build_catalog_entries(
+        base, sub, codex_ids=codex_ids, go_ids=go, codex_speeds=codex_speeds
+    )
     entries.sort(key=lambda m: m["id"])
     _OUT.write_text(json.dumps({"models": entries}, indent=2) + "\n")
     print(f"wrote {_OUT} ({len(entries)} models)")

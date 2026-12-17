@@ -4,7 +4,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from agentcore.models import AgentConfig, ContextSpec, Effort, SystemPromptMode
+from agentcore.models import AgentConfig, ContextSpec, Effort, Speed, SystemPromptMode
 
 
 class ResourceLimitsIn(BaseModel):
@@ -226,7 +226,17 @@ class ConfigPatch(BaseModel):
         True,
         description=(
             "Keep one codex instance warm and ready for the next task while the "
-            "container has a free task slot. Only used by codex."
+            "container has a free task slot, and keep a session's instance open "
+            "for a few minutes after its turn so the session's next turn starts "
+            "faster. Only used by codex."
+        ),
+    )
+    speed: Speed | None = Field(
+        None,
+        description=(
+            "Faster serving tier: `fast` (codex, claude-code) or `ultrafast` "
+            "(codex). Null runs at standard speed. Must be listed in the model's "
+            "`speeds`; the provider can still serve standard speed."
         ),
     )
     # Per-container task-limit overrides (None ⇒ use the tenant default).
@@ -256,6 +266,7 @@ class ConfigPatch(BaseModel):
             reasoning_summary=self.reasoning_summary,
             progress_updates=self.progress_updates,
             hot_spare=self.hot_spare,
+            speed=self.speed,
             max_iterations=self.max_iterations,
             max_tokens=self.max_tokens,
             timeout_seconds=self.timeout_seconds,

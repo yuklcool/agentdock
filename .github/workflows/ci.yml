@@ -30,7 +30,8 @@ jobs:
           PYTHONPATH=images/egress-proxy pytest -q images/egress-proxy/tests
 
   web-console:
-    runs-on: ubuntu-latest
+    # The lockfile-pinned Playwright does not support Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: web/console
@@ -69,7 +70,7 @@ jobs:
           node-version: 24
       - run: pip install -e 'packages/agentcore[dev]'
       - name: Install image-pinned model CLIs
-        run: npm install --prefix /tmp/agentdock-endpoint-clis --no-audit --no-fund opencode-ai@1.18.32 @openai/codex@0.157.1
+        run: npm install --prefix /tmp/agentdock-endpoint-clis --no-audit --no-fund opencode-ai@1.19.6 @openai/codex@0.174.0
       - name: Native custom endpoint and API key checks
         env:
           AGENTDOCK_TEST_CLI_DIR: /tmp/agentdock-endpoint-clis/node_modules/.bin

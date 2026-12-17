@@ -24,7 +24,7 @@ def test_codex_driver_uses_authoritative_list_not_substring():
     assert "codex" not in by_id["gpt-5.3-codex"]["drivers"]
     # api's chat-completions adapter can't run this Responses-only
     # codex-family model either — same restriction as vanilla.
-    assert by_id["gpt-5.3-codex"]["drivers"] == ["opencode"]
+    assert by_id["gpt-5.3-codex"]["drivers"] == ["opencode", "nanobot"]
     for mid in ("gpt-5.4", "gpt-5.5", "gpt-5.3-codex-spark"):
         assert "codex" in by_id[mid]["drivers"]
         assert "opencode" in by_id[mid]["drivers"]
