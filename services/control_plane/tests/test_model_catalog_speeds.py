@@ -98,4 +98,7 @@ def test_nanobot_keeps_its_own_models_and_never_offers_codex_speeds() -> None:
     assert not is_valid(catalog, "claude-sonnet-4-5", "vanilla")
     assert not is_valid(catalog, "gpt-6.2-sol", "nanobot")
     assert not is_valid(catalog, "gpt-6.2-sol", "vanilla")
-    assert "gpt-6.1-sol" in {m["id"] for m in annotate(catalog, "nanobot", {"openai_api_key"})}
+    models = _by_id(annotate(catalog, "nanobot", {"openai_api_key"}))
+    assert models["gpt-6.1-sol"]["speeds"] == []
+    assert models["opus"]["speeds"] == []
+    assert "gpt-5.3-codex" in models

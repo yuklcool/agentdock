@@ -745,7 +745,8 @@
         "openai_api_key"
       ],
       "drivers": [
-        "opencode"
+        "opencode",
+        "nanobot"
       ]
     },
     {
@@ -770,7 +771,8 @@
         "openai_subscription"
       ],
       "drivers": [
-        "opencode"
+        "opencode",
+        "nanobot"
       ]
     },
     {
@@ -1653,7 +1655,8 @@
         "anthropic_subscription"
       ],
       "drivers": [
-        "claude-code"
+        "claude-code",
+        "nanobot"
       ]
     },
     {
@@ -3258,7 +3261,8 @@
         "anthropic_subscription"
       ],
       "drivers": [
-        "claude-code"
+        "claude-code",
+        "nanobot"
       ],
       "speeds": [
         "fast"
@@ -3274,7 +3278,8 @@
         "anthropic_subscription"
       ],
       "drivers": [
-        "claude-code"
+        "claude-code",
+        "nanobot"
       ]
     }
   ]

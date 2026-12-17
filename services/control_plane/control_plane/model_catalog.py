@@ -60,6 +60,7 @@ _CUSTOM_CODEX_MODELS = frozenset({"gpt-5.5", "gpt-5.6-sol", "gpt-5.6-terra"})
 
 # Nanobot chooses its own provider/runtime, independently of OpenCode's list.
 _NANOBOT_COMPAT_MODELS = ("claude-sonnet-4-5", "claude-sonnet-4-5-20250929")
+_NANOBOT_COMPAT_OPENAI = frozenset({"gpt-5.3-codex", "gpt-5.3-codex-spark"})
 
 
 def _claude_code_alias_entries() -> list[dict]:  # type: ignore[type-arg]
@@ -70,7 +71,7 @@ def _claude_code_alias_entries() -> list[dict]:  # type: ignore[type-arg]
             "label": alias,
             "category": "api_key",
             "credentials": ["anthropic_api_key", "anthropic_subscription"],
-            "drivers": ["claude-code"],
+            "drivers": ["claude-code", "nanobot"],
         }, _CLAUDE_CODE_SPEEDS.get(alias))
         for alias in _CLAUDE_CODE_ALIASES
     ]
@@ -197,7 +198,7 @@ def build_catalog_entries(
                 drivers.remove("vanilla")
             if "api" in drivers:
                 drivers.remove("api")
-            if "nanobot" in drivers:
+            if "nanobot" in drivers and entry_id not in _NANOBOT_COMPAT_OPENAI:
                 drivers.remove("nanobot")
         out.append(_with_speeds({
             "id": entry_id,
@@ -225,7 +226,7 @@ def build_catalog_entries(
         "provider": "anthropic",
         "label": model,
         "category": "api_key",
-        "credentials": ["anthropic_api_key"],
+        "credentials": ["anthropic_api_key", "anthropic_subscription"],
         "drivers": ["nanobot"],
     } for model in _NANOBOT_COMPAT_MODELS if model not in seen)
     return out
@@ -377,7 +378,7 @@ def annotate(
         out.append({
             "id": e.id, "provider": e.provider, "label": e.label,
             "category": e.category, "drivers": drivers,
-            "speeds": list(e.speeds),
+            "speeds": list(e.speeds) if driver in (None, "codex", "claude-code") else [],
             "available": bool(satisfied),
             "requires": [] if satisfied else [c for c in usable if c != "keyless"],
         })
