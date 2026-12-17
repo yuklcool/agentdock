@@ -262,3 +262,22 @@ def test_result_structured_output():
         is None
     )
     assert result_structured_output({"type": "assistant"}) is None
+
+
+def test_build_command_fast_turns_on_fast_mode():
+    import json
+
+    from agentcore.drivers.claude_code import build_command
+
+    cmd = build_command(workspace="/ws", model="opus", fast=True)
+    i = cmd.index("--settings")
+    assert json.loads(cmd[i + 1]) == {"fastMode": True}
+    assert "--settings" not in build_command(workspace="/ws", model="opus")
+
+
+def test_result_speed_reads_usage_speed():
+    from agentcore.drivers.claude_code import result_speed
+
+    assert result_speed({"type": "result", "usage": {"speed": "standard"}}) == "standard"
+    assert result_speed({"type": "result", "usage": {}}) is None
+    assert result_speed({"type": "assistant", "usage": {"speed": "fast"}}) is None

@@ -69,7 +69,7 @@ jobs:
           node-version: 24
       - run: pip install -e 'packages/agentcore[dev]'
       - name: Install image-pinned model CLIs
-        run: npm install --prefix /tmp/agentdock-endpoint-clis --no-audit --no-fund opencode-ai@1.18.32 @openai/codex@0.157.1
+        run: npm install --prefix /tmp/agentdock-endpoint-clis --no-audit --no-fund opencode-ai@1.19.6 @openai/codex@0.174.0
       - name: Native custom endpoint and API key checks
         env:
           AGENTDOCK_TEST_CLI_DIR: /tmp/agentdock-endpoint-clis/node_modules/.bin

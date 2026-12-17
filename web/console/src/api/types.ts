@@ -15,6 +15,9 @@ export const EFFORT_DRIVERS: string[] = ["opencode", "claude-code", "codex"];
 export const REASONING_SUMMARY_DRIVERS: string[] = ["codex"];
 // Drivers that can narrate progress as `progress` events (mirror of the backend gate).
 export const PROGRESS_UPDATES_DRIVERS: string[] = ["codex"];
+export type Speed = "fast" | "ultrafast";
+// Drivers whose CLI can ask for a faster serving tier (mirror of the backend gate).
+export const SPEED_DRIVERS: string[] = ["codex", "claude-code"];
 
 export interface AgentConfig {
   driver: string; model: string; system_prompt: string;
@@ -27,8 +30,10 @@ export interface AgentConfig {
   reasoning_summary?: boolean;
   // Narrate each step in the user's language as `progress` events, for drivers in PROGRESS_UPDATES_DRIVERS.
   progress_updates?: boolean;
-  // Keep one codex instance warm for the next task (codex only). undefined ⇒ on.
+  // Keep codex warm for the next task and a session's next turn (codex only). undefined ⇒ on.
   hot_spare?: boolean;
+  // Faster serving tier, for drivers in SPEED_DRIVERS and tiers in the model's `speeds`. null/undefined ⇒ standard.
+  speed?: Speed | null;
   // Per-container task-limit overrides (null/undefined ⇒ use the tenant default).
   max_iterations?: number | null;
   max_tokens?: number | null;
@@ -134,6 +139,8 @@ export interface ModelOption {
   label: string;
   category: "free" | "api_key" | "subscription";
   drivers: string[];
+  // Speed tiers the codex / claude-code speed setting can use with this model.
+  speeds?: Speed[];
   available: boolean;
   requires: string[];
 }

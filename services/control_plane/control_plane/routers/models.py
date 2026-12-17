@@ -23,6 +23,13 @@ class ModelInfo(BaseModel):
     label: str = Field(description="Human-readable display name for the model.")
     category: str = Field(description="Catalog category grouping for the model.")
     drivers: list[str] = Field(description="Agent drivers that can run this model.")
+    speeds: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Faster serving tiers (`fast`, `ultrafast`) the model offers through "
+            "the codex or claude-code driver's speed setting."
+        ),
+    )
     available: bool = Field(
         description="True when the caller's tenant has a credential that can run the model."
     )
@@ -84,9 +91,16 @@ async def list_models(
                         t.credentials.c.provider,
                         t.credentials.c.auth_method,
                         t.credentials.c.status,
+                        t.credentials.c.base_url,
                     ).where(t.credentials.c.tenant_id == p.tenant_id)
                 )
             ).mappings().all()
         ]
     methods = methods_from_credential_rows(rows)
-    return {"models": annotate(catalog, driver, methods)}
+    custom_openai_endpoint = any(
+        r["provider"] == "openai" and r["auth_method"] == "api_key" and r.get("base_url")
+        for r in rows
+    )
+    return {"models": annotate(
+        catalog, driver, methods, custom_openai_endpoint=custom_openai_endpoint
+    )}
