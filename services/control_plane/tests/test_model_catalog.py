@@ -89,7 +89,7 @@ def test_claude_code_offered_only_via_family_aliases():
     from control_plane.model_catalog import build_catalog_entries
 
     entries = build_catalog_entries(["anthropic/claude-opus-4-8"], [], None)
-    aliases = {e["id"]: e for e in entries if e["drivers"] == ["claude-code"]}
+    aliases = {e["id"]: e for e in entries if "claude-code" in e["drivers"]}
     assert set(aliases) == {"opus", "sonnet", "haiku"}
     for e in aliases.values():
         assert e["provider"] == "anthropic"

@@ -198,7 +198,9 @@ def build_catalog_entries(
                 drivers.remove("vanilla")
             if "api" in drivers:
                 drivers.remove("api")
-            if "nanobot" in drivers and entry_id not in _NANOBOT_COMPAT_OPENAI:
+            if "nanobot" in drivers and (
+                "openai_api_key" not in creds or entry_id not in _NANOBOT_COMPAT_OPENAI
+            ):
                 drivers.remove("nanobot")
         out.append(_with_speeds({
             "id": entry_id,
