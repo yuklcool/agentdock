@@ -485,6 +485,24 @@ async def test_session_continuation_resumes_the_thread(monkeypatch, tmp_path):
 
 
 @pytest.mark.asyncio
+async def test_cold_session_resume_keeps_its_custom_endpoint(monkeypatch, tmp_path):
+    from agentcore.drivers.session_state import write_session_state
+
+    write_session_state(str(tmp_path), "codex", "sess-custom", {"thread_id": "thr_custom"})
+    server = FakeAppServer(answer("ok"))
+    starts = patch_servers(monkeypatch, [server])
+    result, _ = await run(
+        tmp_path=tmp_path, session_id="sess-custom", session_is_continuation=True,
+        credential_kind="api_key", credential_meta={"base_url": "https://gateway.invalid/v1"},
+    )
+
+    assert result.success
+    assert len(starts) == 1
+    assert server.params("thread/resume")[0]["modelProvider"] == "agentdock-openai"
+    assert server.params("turn/start")[0]["threadId"] == "thr_custom"
+
+
+@pytest.mark.asyncio
 async def test_session_missing_state_fails_fast(tmp_path):
     result, _ = await run(TaskBody(prompt="hi"), tmp_path=tmp_path, session_id="sess-missing",
                           session_is_continuation=True)

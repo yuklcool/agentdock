@@ -125,5 +125,6 @@ async def test_retired_models_move_to_successors(migrated_db: str) -> None:
             for table in ("containers", "templates", "credentials"):
                 await conn.execute(text(
                     f"DELETE FROM {table} WHERE tenant_id IN ('ten_m30', 'ten_m30_custom')"))
-            await conn.execute(text("DELETE FROM tenants WHERE id IN ('ten_m30', 'ten_m30_custom')"))
+            await conn.execute(text(
+                "DELETE FROM tenants WHERE id IN ('ten_m30', 'ten_m30_custom')"))
         await engine.dispose()

@@ -66,10 +66,13 @@ def test_non_chat_models_excluded() -> None:
         "openai/gpt-4o-realtime-preview",
         "anthropic/claude-opus-4-8",
     ]
-    # The classifier also appends the three claude-code alias entries.
+    # Include built-in family aliases and existing Nanobot compatibility IDs;
+    # none of the supplied non-chat model IDs may be returned.
     ids = {e["id"] for e in build_catalog_entries(base, [])}
-    assert {"gpt-4o", "claude-opus-4-8"} <= ids
-    assert ids - {"opus", "sonnet", "haiku"} == {"gpt-4o", "claude-opus-4-8"}
+    assert ids == {
+        "gpt-4o", "claude-opus-4-8", "opus", "sonnet", "haiku",
+        "claude-sonnet-4-5", "claude-sonnet-4-5-20250929",
+    }
 
 
 def test_full_name_anthropic_does_not_offer_claude_code():
